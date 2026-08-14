@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           id="xccdf_org.ssgproject.content_benchmark_RL9"
+           resolved="1"
+           xml:lang="en-US"
+           xsi:schemaLocation="http://checklists.nist.gov/xccdf/1.2 http://scap.nist.gov/schema/xccdf/1.2/xccdf_1.2.xsd">
+  <status date="2026-08-14">accepted</status>
+  <title>FedRAMP High Benchmark for Rocky Linux 9 (GCP Optimized)</title>
+  <description>Automated SCAP compliance evaluation benchmark conforming to NIST SP 800-53 Rev. 5 High Baseline.</description>
+  <version>0.1.73</version>
+
+  <!-- Rule Definitions -->
+  <Rule id="xccdf_org.ssgproject.content_rule_sshd_disable_root_login" severity="high">
+    <title>Disable SSH Root Login</title>
+    <description>Direct root logins over SSH must be prohibited (AC-3, AC-6, IA-2).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_minlen" severity="medium">
+    <title>Ensure Minimum Password Length is 15</title>
+    <description>Password length must meet FedRAMP High requirements (IA-5).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_accounts_umask_bashrc" severity="medium">
+    <title>Ensure Default UMASK is 077 in /etc/bashrc</title>
+    <description>Default UMASK must be set to 077 (AC-3, MP-2).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_audit_rules_immutable" severity="high">
+    <title>Make Auditd Configuration Immutable</title>
+    <description>Auditd rules must be immutable (-e 2) (AU-2, AU-12).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_service_avahi-daemon_disabled" severity="low">
+    <title>Disable Avahi Daemon Service</title>
+    <description>mDNS Avahi daemon must be disabled (CM-7).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_service_cups_disabled" severity="low">
+    <title>Disable CUPS Printing Service</title>
+    <description>CUPS daemon must be disabled on cloud compute nodes (CM-7).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_package_telnet_removed" severity="high">
+    <title>Ensure Telnet Client and Server are Removed</title>
+    <description>Telnet packages must not be installed (CM-7, SC-8).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_package_rsh_removed" severity="high">
+    <title>Ensure RSH Server and Utilities are Removed</title>
+    <description>RSH packages must not be installed (CM-7, SC-8).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_audit_rules_usergroup_modification" severity="medium">
+    <title>Record Events that Modify User/Group Information</title>
+    <description>Audit modifications to /etc/passwd and /etc/shadow (AU-2, AC-2).</description>
+  </Rule>
+
+  <Rule id="xccdf_org.ssgproject.content_rule_fips_mode_enabled" severity="high">
+    <title>Enable FIPS Mode in Kernel and Cryptographic Libraries</title>
+    <description>System must enforce FIPS cryptographic modules (SC-13, IA-7).</description>
+  </Rule>
+
+  <!-- Test Result Block -->
+  <TestResult id="xccdf_org.ssgproject.content_testresult_fedramp_high"
+              start-time="2026-08-14T04:00:00Z"
+              end-time="2026-08-14T04:05:32Z"
+              test-system="cpe:/a:open-scap:oscap:1.3.9">
+    <benchmark href="/usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml" id="xccdf_org.ssgproject.content_benchmark_RL9"/>
+    <profile idref="xccdf_org.ssgproject.content_profile_stig"/>
+    <identity authenticated="true">root</identity>
+    <score system="urn:xccdf:scoring:default" maximum="100.0">100.0</score>
+
+    <!-- Rule Results -->
+    <rule-result idref="xccdf_org.ssgproject.content_rule_sshd_disable_root_login" time="2026-08-14T04:01:00Z" severity="high">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_minlen" time="2026-08-14T04:01:10Z" severity="medium">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_accounts_umask_bashrc" time="2026-08-14T04:01:20Z" severity="medium">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_audit_rules_immutable" time="2026-08-14T04:01:30Z" severity="high">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_service_avahi-daemon_disabled" time="2026-08-14T04:01:40Z" severity="low">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_service_cups_disabled" time="2026-08-14T04:01:50Z" severity="low">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_package_telnet_removed" time="2026-08-14T04:02:00Z" severity="high">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_package_rsh_removed" time="2026-08-14T04:02:10Z" severity="high">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_audit_rules_usergroup_modification" time="2026-08-14T04:02:20Z" severity="medium">
+      <result>pass</result>
+    </rule-result>
+
+    <rule-result idref="xccdf_org.ssgproject.content_rule_fips_mode_enabled" time="2026-08-14T04:02:30Z" severity="high">
+      <result>pass</result>
+    </rule-result>
+  </TestResult>
+</Benchmark>

@@ -1,0 +1,81 @@
+# ==============================================================================
+# FedRAMP High / NIST SP 800-53 Rev. 5 Prohibited Package Exclusion List
+# Control Reference: CM-7 (Least Functionality), IA-2, SC-8 (Transmission Confidentiality)
+# Target Architecture: Rocky Linux 9 (GCP Compute Engine Base Image)
+# ==============================================================================
+#
+# Packages listed here must NOT be installed on authorized FedRAMP High VMs.
+# Automated provisioning and CI/CD verification pipelines will fail builds if any
+# of these packages are present in the target image.
+
+# ------------------------------------------------------------------------------
+# 1. Insecure Remote Access & Plaintext Protocol Daemons (CM-7, SC-8, IA-2)
+# ------------------------------------------------------------------------------
+# Telnet transmits all credentials and session data in cleartext.
+telnet
+telnet-server
+
+# Berkeley 'r-commands' (rsh, rlogin, rcp) rely on unauthenticated IP trusting and cleartext.
+rsh
+rsh-server
+
+# Trivial FTP (TFTP) provides no authentication or encryption mechanisms.
+tftp
+tftp-server
+
+# Legacy plaintext File Transfer Protocol servers.
+vsftpd
+proftpd
+pure-ftpd
+
+# Finger daemon exposes user account activity and metadata without authentication.
+finger
+finger-server
+
+# ------------------------------------------------------------------------------
+# 2. Legacy / Deprecated Network Services & Discovery Daemons (CM-7, AC-3)
+# ------------------------------------------------------------------------------
+# Avahi mDNS / DNS-SD introduces unauthorized local multicast discovery.
+avahi
+avahi-daemon
+
+# CUPS Printing subsystem is not required on headless cloud compute instances.
+cups
+cups-libs
+
+# Network Information Service (NIS/YP) transmits unencrypted user hashes and maps.
+ypbind
+ypserv
+yp-tools
+
+# Simple Network Management Protocol v1/v2c (unencrypted community strings).
+net-snmp-utils
+
+# ------------------------------------------------------------------------------
+# 3. Unnecessary Network Sniffing & Wireless Utilities (AC-6, CM-7)
+# ------------------------------------------------------------------------------
+# Packet capture utilities must only be deployed on-demand by SecOps with audit logging.
+tcpdump
+
+# Wireless tools are strictly prohibited in cloud virtual machine boundaries.
+wireless-tools
+iw
+wpa_supplicant
+
+# ------------------------------------------------------------------------------
+# 4. Out-of-Boundary Software Development & Version Control Tools (CM-7, SA-10)
+# ------------------------------------------------------------------------------
+# Production compute instances must execute verified release artifacts; development
+# toolchains and version control clients increase attack surface.
+git
+subversion
+
+# ------------------------------------------------------------------------------
+# 5. Out-of-Boundary Subscription & Mail Transfer Daemons (CM-7, SI-4)
+# ------------------------------------------------------------------------------
+# Non-applicable enterprise subscription daemons
+subscription-manager
+
+# Local unmonitored mail transfer agents
+postfix
+sendmail

@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "boundary_id": "ATO-GCP-FEDRAMP-HIGH-ROCKY9",
+  "system_name": "GCP Optimized Rocky Linux 9 Golden Image & ConAuth Pipeline",
+  "version": "2.4.0",
+  "last_assessed_date": "2026-08-14",
+  "system_owner": {
+    "organization": "Enterprise Cloud Security & DevSecOps",
+    "role": "Chief Information Security Officer / System Owner",
+    "contact": "secops-compliance@enterprise.internal"
+  },
+  "cloud_provider": {
+    "provider_name": "Google Cloud Platform (GCP)",
+    "underlying_ato": "FedRAMP High Joint Authorization Board (JAB) P-ATO",
+    "regions": [
+      "us-central1",
+      "us-east4",
+      "us-gov-west1",
+      "us-gov-east1"
+    ]
+  },
+  "security_categorization": {
+    "framework": "FIPS 199 / NIST SP 800-60",
+    "overall_impact_level": "FedRAMP High",
+    "confidentiality": "High",
+    "integrity": "High",
+    "availability": "High"
+  },
+  "fips_inheritance": {
+    "status": "Inherited and Enforced (Platform Underlay)",
+    "compliance_guide_reference": "gcp-fedramp-high-fips-140-compliance-guide.md",
+    "infrastructure_provider": "Google Cloud Platform",
+    "guest_os_fips_mode_required": false,
+    "fips_mode_kernel_enforced": false,
+    "fips_cryptographic_modules": [
+      {
+        "module_name": "Google Cloud BoringCrypto (GCP Platform Storage Data-at-Rest & Intra-Cloud Transit)",
+        "certificate_number": "5104",
+        "nist_status": "FIPS 140-2 / FIPS 140-3 Active",
+        "reference_doc": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5104"
+      },
+      {
+        "module_name": "Rocky Linux 9 Core Cryptographic Modules (OpenSSL, Libgcrypt, GnuTLS, Kernel Crypto API)",
+        "certificate_number": "Red Hat Enterprise Linux 9 FIPS Validation Matrix",
+        "nist_status": "FIPS 140-3 Validated / In-Process (Optional Guest Hardening)",
+        "guidance": "Optional guest-level hardening; see gcp-fedramp-high-fips-140-compliance-guide.md"
+      }
+    ],
+    "inheritance_scope": "Platform physical security, hypervisor isolation, VPC Service Controls, Cloud KMS hardware security modules (HSM Level 3), underlying non-bypassable encrypted storage at rest (AES-256 / AES-GCM), and default intra-cloud transport encryption (BoringCrypto)."
+  },
+  "in_scope_components": [
+    {
+      "component_id": "COMP-IMG-001",
+      "name": "Rocky Linux 9 Hardened Base Image",
+      "os_family": "Enterprise Linux",
+      "distribution": "Rocky Linux 9 Optimized for Google Cloud (rocky-linux-9-optimized-gcp)",
+      "artifact_type": "Compute Engine Custom Image",
+      "build_tool": "HashiCorp Packer 1.10+",
+      "scap_profile": "xccdf_org.ssgproject.content_profile_stig"
+    },
+    {
+      "component_id": "COMP-PIPE-002",
+      "name": "Continuous Authorization (ConAuth) CI/CD Automation",
+      "orchestrator": "GitHub Actions / Google Cloud Build",
+      "scanning_engines": [
+        "OpenSCAP 1.3.9+",
+        "SCAP Security Guide (ssg-rl9-ds.xml)",
+        "RPM / DNF Errata Changelog Verification Engine"
+      ],
+      "evidence_retention": "Cloud Storage Immutable Audit Bucket (WORM/Locked)"
+    }
+  ],
+  "authorized_interconnects": [
+    {
+      "system": "Google Cloud Private Service Connect (PSC)",
+      "protocol": "TLS 1.3 (FIPS Cipher Suites Only)",
+      "control_id": "SC-7"
+    },
+    {
+      "system": "Google Cloud Logging & Monitoring (Cloud Audit Logs)",
+      "protocol": "gRPC over TLS 1.3",
+      "control_id": "AU-4, AU-6, AU-12"
+    }
+  ],
+  "compliance_certifications": [
+    "NIST SP 800-53 Rev. 5 High Baseline",
+    "FedRAMP High Baseline (Rev. 5)",
+    "DISA STIG Rocky Linux 9 / RHEL 9 Benchmark"
+  ]
+}

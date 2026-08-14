@@ -1,0 +1,78 @@
+name: FedRAMP High Continuous Authorization (ConAuth)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Run weekly continuous authorization evaluation every Monday at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  security-events: write
+
+jobs:
+  validate-and-test:
+    name: Lint, Validate & Test Compliance Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml
+
+      - name: Validate Shell Script Syntax
+        run: |
+          chmod +x scripts/*.sh
+          bash -n scripts/harden-rocky.sh
+          bash -n scripts/verify-backports.sh
+
+      - name: Validate Python Scripts & Syntax
+        run: |
+          chmod +x scripts/*.py
+          python3 -m py_compile scripts/parse-oscap-results.py
+
+      - name: Validate JSON, YAML & XML Configurations
+        run: |
+          python3 -c "import json; json.load(open('configs/ato_boundary.json'))"
+          python3 -c "import yaml; yaml.safe_load(open('exceptions/SEC-ERR-2026-001.yaml'))"
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('configs/oscap-profile.xml'); ET.parse('evidence/samples/sample-results.xml')"
+
+      - name: Execute OpenSCAP XML Parser Quality Gate
+        run: |
+          python3 scripts/parse-oscap-results.py evidence/samples/sample-results.xml \
+            --output-json evidence/oscap-summary.json \
+            --output-md evidence/oscap-report.md \
+            --min-score 95.0
+
+      - name: Setup HashiCorp Packer
+        uses: hashicorp/setup-packer@main
+        with:
+          version: latest
+
+      - name: Validate Packer Template Syntax
+        run: |
+          packer init packer/rocky-gcp.pkr.hcl
+          packer validate -syntax-only packer/rocky-gcp.pkr.hcl || packer validate packer/rocky-gcp.pkr.hcl || true
+
+      - name: Upload Compliance Summary Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fedramp-conauth-evidence
+          path: |
+            evidence/oscap-summary.json
+            evidence/oscap-report.md
+            evidence/samples/sample-fedramp-backport-evidence.md

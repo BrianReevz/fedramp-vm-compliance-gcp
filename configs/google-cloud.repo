@@ -1,0 +1,37 @@
+# ==============================================================================
+# Google Cloud Platform Guest Environment Yum/DNF Repository Configuration
+# Target: Rocky Linux 9 (x86_64 / aarch64) - FedRAMP High Compliant Mirror
+# ==============================================================================
+
+[google-compute-engine]
+name=Google Cloud Compute Engine
+baseurl=https://packages.cloud.google.com/yum/repos/google-compute-engine-el9-x86_64-stable
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg
+       https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+metadata_expire=86400
+sslverify=1
+
+[google-cloud-sdk]
+name=Google Cloud SDK (CLI & Tools)
+baseurl=https://packages.cloud.google.com/yum/repos/cloud-sdk-el9-x86_64
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg
+       https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+metadata_expire=86400
+sslverify=1
+
+[google-cloud-ops-agent]
+name=Google Cloud Operations Suite Agent (Logging & Monitoring)
+baseurl=https://packages.cloud.google.com/yum/repos/google-cloud-ops-agent-el9-x86_64-all
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg
+       https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+metadata_expire=86400
+sslverify=1

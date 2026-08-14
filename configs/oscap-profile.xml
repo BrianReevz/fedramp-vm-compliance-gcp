@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xccdf:Tailoring xmlns:xccdf="http://checklists.nist.gov/xccdf/1.2"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 id="xccdf_fedramp_tailoring_rocky9"
+                 xsi:schemaLocation="http://checklists.nist.gov/xccdf/1.2 http://scap.nist.gov/schema/xccdf/1.2/xccdf_1.2.xsd">
+  <xccdf:benchmark href="/usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml" id="xccdf_org.ssgproject.content_benchmark_RL9"/>
+  <xccdf:version time="2026-08-14T00:00:00">1.0</xccdf:version>
+  <xccdf:status date="2026-08-14">draft</xccdf:status>
+  
+  <xccdf:Profile id="xccdf_fedramp_profile_rocky9_custom" extends="xccdf_org.ssgproject.content_profile_stig">
+    <xccdf:title xmlns:xhtml="http://www.w3.org/1999/xhtml" xml:lang="en-US">FedRAMP High Custom Tailoring Profile for Rocky Linux 9 (GCP)</xccdf:title>
+    <xccdf:description xmlns:xhtml="http://www.w3.org/1999/xhtml" xml:lang="en-US">This profile customizes the DISA STIG profile for Rocky Linux 9 to enforce strict FedRAMP High baseline controls, including password complexity, audit immutability, root SSH disabling, and cloud guest compatibility.</xccdf:description>
+    
+    <!-- Disable direct root login via SSH (AC-3, AC-6, IA-2) -->
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_sshd_disable_root_login" selected="true"/>
+    
+    <!-- Enforce SSH Protocol 2 and Strict Key Exchange (SC-8, SC-13, IA-7) -->
+    <!-- Note: Baseline storage & transit FIPS encryption is inherited from GCP (NIST CMVP #5104); see gcp-fedramp-high-fips-140-compliance-guide.md -->
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_sshd_set_idle_timeout" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_sshd_idle_timeout_value" selector="600"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_sshd_set_keepalive_0" selected="true"/>
+    
+    <!-- Password Complexity and Quality Enforcement (IA-5) -->
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_minlen" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_var_password_pam_minlen" selector="15"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_dcredit" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_var_password_pam_dcredit" selector="-1"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_ucredit" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_var_password_pam_ucredit" selector="-1"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_ocredit" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_var_password_pam_ocredit" selector="-1"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_password_pam_pwquality_lcredit" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_var_password_pam_lcredit" selector="-1"/>
+    
+    <!-- Audit Subsystem and Rules (AU-2, AU-3, AU-12) -->
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_audit_rules_immutable" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_audit_rules_usergroup_modification" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_audit_rules_privileged_commands" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_audit_rules_file_deletion_events" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_audit_rules_dac_modification_chmod" selected="true"/>
+    
+    <!-- Restrictive UMASK Enforcement (AC-3, MP-2) -->
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_umask_bashrc" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_umask_csh_cshrc" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_accounts_umask_etc_login_defs" selected="true"/>
+    <xccdf:refine-value idref="xccdf_org.ssgproject.content_value_var_accounts_user_umask" selector="077"/>
+    
+    <!-- Insecure Service Disablement (CM-7) -->
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_service_avahi-daemon_disabled" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_service_cups_disabled" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_package_telnet_removed" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_package_rsh_removed" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_package_tftp_removed" selected="true"/>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_package_vsftpd_removed" selected="true"/>
+  </xccdf:Profile>
+</xccdf:Tailoring>

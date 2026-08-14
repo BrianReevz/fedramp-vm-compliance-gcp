@@ -1,0 +1,68 @@
+# ==============================================================================
+# FedRAMP High Vulnerability Exception Declaration & POAM Alignment
+# Exception Reference: SEC-ERR-2026-001
+# Controls: SI-2 (Flaw Remediation), RA-5 (Vulnerability Monitoring), CA-7
+# ==============================================================================
+
+id: "SEC-ERR-2026-001"
+title: "Golang HTTP/2 & Protobuf Backport Remediations on Rocky Linux 9 Core Utilities"
+status: "Approved - Validated Vendor Backport (False Positive Scanner Mitigation)"
+classification: "Operational Exception / False Positive Determination"
+date_submitted: "2026-01-15"
+date_approved: "2026-01-20"
+expiration_date: "2027-01-20" # Annual 3PAO Review Cycle
+
+system_boundary:
+  boundary_id: "ATO-GCP-FEDRAMP-HIGH-ROCKY9"
+  system_name: "GCP Optimized Rocky Linux 9 Golden Image"
+  impact_level: "FedRAMP High"
+
+target_vulnerabilities:
+  - cve: "CVE-2024-24786"
+    package: "golang"
+    installed_version: "golang-1.20.12-5.el9_4.x86_64"
+    upstream_fixed_version: "1.22.4"
+    cvss_v3_score: 7.5
+    severity: "High"
+    rhsa_advisory: "RHSA-2024:3844"
+    rlsa_advisory: "RLSA-2024:3844"
+    justification: "Red Hat and Rocky Linux Security teams backported the upstream fix for the google.golang.org/protobuf infinite loop denial-of-service condition into the stable Enterprise Linux release. Inspection of the RPM changelog ('rpm -q --changelog golang') verifies patch application under bug reference RHBZ#2290455. The automated scanner flag is a confirmed version-string false positive."
+
+  - cve: "CVE-2023-45288"
+    package: "golang"
+    installed_version: "golang-1.20.12-5.el9_4.x86_64"
+    upstream_fixed_version: "1.22.2"
+    cvss_v3_score: 7.5
+    severity: "High"
+    rhsa_advisory: "RHSA-2024:2145"
+    rlsa_advisory: "RLSA-2024:2145"
+    justification: "Upstream HTTP/2 CONTINUATION flood protection was backported to Golang 1.20.x in Enterprise Linux 9 via RHSA-2024:2145. Changelog confirms patch inclusion. No unauthenticated memory exhaustion path is exploitable."
+
+  - cve: "CVE-2024-24790"
+    package: "golang"
+    installed_version: "golang-1.20.12-5.el9_4.x86_64"
+    upstream_fixed_version: "1.22.4"
+    cvss_v3_score: 7.5
+    severity: "High"
+    rhsa_advisory: "RHSA-2024:3844"
+    rlsa_advisory: "RLSA-2024:3844"
+    justification: "Net/netip IPv6 address parsing validation logic backported into distribution release. Verified via RPM changelog."
+
+compensating_controls:
+  - control: "SC-7 (Boundary Protection)"
+    implementation: "Compute instances run within isolated Google Cloud VPC networks with VPC Service Controls, Private Google Access, and Cloud Armor Layer 7 ingress filters."
+  - control: "CM-7 (Least Functionality)"
+    implementation: "All non-essential network listening daemons and development toolchains are removed from the image baseline."
+  - control: "SI-4 (Information System Monitoring)"
+    implementation: "Google Cloud Ops Agent and Auditd forward real-time security events to centralized SIEM."
+
+poam_alignment:
+  poam_item_id: "POAM-2026-SI2-004"
+  scheduled_completion: "2027-01-20"
+  status_note: "Closed / Mitigated with 3PAO Concurrence. Will be reassessed on major OS minor version release (Rocky 9.5+)."
+
+approvals:
+  author: "Lead Cloud DevSecOps Engineer"
+  compliance_officer: "Enterprise Compliance & FedRAMP Lead"
+  authorizing_official: "Designated Authorizing Official (AO) / CISO"
+  third_party_assessment_org: "Authorized 3PAO Lead Assessor (Accredited FedRAMP Assessor)"
