@@ -232,6 +232,7 @@ When an automated finding cannot be immediately resolved via upstream package re
 ## 9. Regulatory & Reference Documents
 
 * **GCP FedRAMP High FIPS 140 Guide:** [Cryptographic Boundary and FIPS 140 Implementation Guide](gcp-fedramp-high-fips-140-compliance-guide.md)
+* **Downstream Application Compliance & Wiz Guide:** [Downstream Application Image Compliance & Wiz Guide](docs/downstream-application-compliance-guide.md)
 * **NIST CMVP Certificate #5104:** [Google BoringCrypto Cryptographic Core](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5104)
 * **NIST SP 800-53 Rev. 5:** [Security and Privacy Controls for Information Systems and Organizations](https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final)
 * **FedRAMP High Baseline:** [FedRAMP Rev. 5 Baseline Documents](https://www.fedramp.gov/)
