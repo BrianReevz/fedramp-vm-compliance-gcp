@@ -1,0 +1,95 @@
+{
+  "manifest_version": "1.0.0",
+  "boundary_id": "ATO-GCP-FEDRAMP-HIGH-ROCKY9",
+  "system_name": "GCP Optimized Rocky Linux 9 Golden Image Pipeline",
+  "base_image_name": "rocky-9-fedramp-high-20260814000000",
+  "base_image_family": "rocky-9-fedramp-hardened",
+  "assessment_date": "2026-08-14",
+  "assessment_timestamp": "2026-08-14T00:00:00Z",
+  "compliance_framework": "NIST SP 800-53 Rev. 5 / FedRAMP High Baseline",
+  "controls": [
+    "SI-2",
+    "RA-5",
+    "CA-7",
+    "CM-6"
+  ],
+  "stats": {
+    "verified_backported": 8,
+    "not_installed": 0,
+    "action_required": 0
+  },
+  "verified_backports": [
+    {
+      "cve": "CVE-2024-24786",
+      "package": "golang",
+      "installed_version": "golang-1.20.12-5.el9_4.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Fri Jun 07 2024 CentOS Sources <bugs@rockylinux.org> - 1.20.12-5 - Resolves: RHBZ#2290455 (CVE-2024-24786 golang: google.golang.org/protobuf: infinite loop in protojson.Unmarshal)",
+      "upstream_fixed_version": "1.22.4",
+      "description": "Protobuf sub-library infinite loop denial of service"
+    },
+    {
+      "cve": "CVE-2023-45288",
+      "package": "golang",
+      "installed_version": "golang-1.20.12-5.el9_4.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Thu Apr 11 2024 CentOS Sources <bugs@rockylinux.org> - 1.20.12-4 - Resolves: RHBZ#2273540 (CVE-2023-45288 golang: net/http, golang.org/x/net/http2: continuous CONTINUATION frames lead to DoS)",
+      "upstream_fixed_version": "1.22.2",
+      "description": "HTTP/2 CONTINUATION flood unbounded memory exhaustion"
+    },
+    {
+      "cve": "CVE-2024-24790",
+      "package": "golang",
+      "installed_version": "golang-1.20.12-5.el9_4.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Fri Jun 07 2024 CentOS Sources <bugs@rockylinux.org> - 1.20.12-5 - Resolves: RHBZ#2290460 (CVE-2024-24790 golang: net/netip: unexpected behavior from IsLoopback)",
+      "upstream_fixed_version": "1.22.4",
+      "description": "Net/netip unexpected IPv6 address parsing behavior"
+    },
+    {
+      "cve": "CVE-2023-48795",
+      "package": "openssh",
+      "installed_version": "openssh-8.7p1-38.el9_4.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Wed Dec 20 2023 CentOS Sources <bugs@rockylinux.org> - 8.7p1-38 - Resolves: RHBZ#2254995 (CVE-2023-48795 openssh: General Protocol Flaw (Terrapin attack))",
+      "upstream_fixed_version": "9.6p1",
+      "description": "Terrapin prefix truncation attack in SSH transport protocol"
+    },
+    {
+      "cve": "CVE-2023-38408",
+      "package": "openssh",
+      "installed_version": "openssh-8.7p1-38.el9_4.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Wed Jul 26 2023 CentOS Sources <bugs@rockylinux.org> - 8.7p1-34 - Resolves: RHBZ#2223847 (CVE-2023-38408 openssh: PKCS#11 provider untrusted PKCS#11 module loading via ssh-agent)",
+      "upstream_fixed_version": "9.3p2",
+      "description": "PKCS#11 provider untrusted PKCS#11 module loading via ssh-agent"
+    },
+    {
+      "cve": "CVE-2023-44487",
+      "package": "libnghttp2",
+      "installed_version": "libnghttp2-1.43.0-5.el9_3.1.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Tue Oct 10 2023 CentOS Sources <bugs@rockylinux.org> - 1.43.0-5.1 - Resolves: RHBZ#2243268 (CVE-2023-44487 HTTP/2 Rapid Reset DDoS)",
+      "upstream_fixed_version": "1.57.0",
+      "description": "HTTP/2 Rapid Reset distributed denial of service"
+    },
+    {
+      "cve": "CVE-2023-38545",
+      "package": "curl",
+      "installed_version": "curl-7.76.1-29.el9_4.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Wed Oct 11 2023 CentOS Sources <bugs@rockylinux.org> - 7.76.1-29 - Resolves: RHBZ#2241951 (CVE-2023-38545 curl: SOCKS5 heap buffer overflow in connection handshake)",
+      "upstream_fixed_version": "8.4.0",
+      "description": "SOCKS5 heap buffer overflow in connection handshake"
+    },
+    {
+      "cve": "CVE-2024-2961",
+      "package": "glibc",
+      "installed_version": "glibc-2.34-100.el9_4.2.x86_64",
+      "status": "VERIFIED_BACKPORTED",
+      "remediation_proof": "* Thu Apr 25 2024 CentOS Sources <bugs@rockylinux.org> - 2.34-100.2 - Resolves: RHBZ#2275466 (CVE-2024-2961 glibc: ISO-2022-CN-EXT iconv buffer overflow)",
+      "upstream_fixed_version": "2.39",
+      "description": "ISO-2022-CN-EXT iconv buffer overflow"
+    }
+  ]
+}

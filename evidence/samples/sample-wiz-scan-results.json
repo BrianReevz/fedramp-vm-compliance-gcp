@@ -1,0 +1,93 @@
+{
+  "scan": {
+    "id": "scan-app-rocky9-8839102",
+    "target": "gcr.io/fedramp-prod/sample-app:v1.0.0",
+    "timestamp": "2026-09-16T14:30:00Z",
+    "scanner": "Wiz CLI v2.18.0",
+    "scanType": "DISK_IMAGE",
+    "status": "COMPLETED"
+  },
+  "result": {
+    "status": "FAILED",
+    "verdict": "Vulnerabilities detected exceeding FedRAMP High threshold",
+    "vulnerabilities": [
+      {
+        "name": "CVE-2024-24786",
+        "severity": "HIGH",
+        "score": 7.5,
+        "packageName": "golang",
+        "version": "1.20.12-5.el9_4",
+        "fixedVersion": "1.22.4",
+        "source": "os",
+        "path": "/usr/lib64/golang",
+        "description": "google.golang.org/protobuf: infinite loop in protojson.Unmarshal when encountering certain invalid inputs"
+      },
+      {
+        "name": "CVE-2023-45288",
+        "severity": "HIGH",
+        "score": 7.5,
+        "packageName": "golang",
+        "version": "1.20.12-5.el9_4",
+        "fixedVersion": "1.22.2",
+        "source": "os",
+        "path": "/usr/lib64/golang",
+        "description": "golang.org/x/net/http2: continuous CONTINUATION frames lead to unbounded memory consumption DoS"
+      },
+      {
+        "name": "CVE-2024-24790",
+        "severity": "HIGH",
+        "score": 7.5,
+        "packageName": "golang",
+        "version": "1.20.12-5.el9_4",
+        "fixedVersion": "1.22.4",
+        "source": "os",
+        "path": "/usr/lib64/golang",
+        "description": "net/netip: unexpected behavior from IsLoopback on certain non-loopback IPv4-mapped IPv6 addresses"
+      },
+      {
+        "name": "CVE-2023-48795",
+        "severity": "HIGH",
+        "score": 5.9,
+        "packageName": "openssh",
+        "version": "8.7p1-38.el9_4",
+        "fixedVersion": "9.6p1",
+        "source": "os",
+        "path": "/usr/sbin/sshd",
+        "description": "OpenSSH Terrapin prefix truncation attack allows man-in-the-middle attacker to bypass integrity checks"
+      },
+      {
+        "name": "CVE-2023-38545",
+        "severity": "HIGH",
+        "score": 9.8,
+        "packageName": "curl",
+        "version": "7.76.1-29.el9_4",
+        "fixedVersion": "8.4.0",
+        "source": "os",
+        "path": "/usr/bin/curl",
+        "description": "SOCKS5 heap buffer overflow in connection handshake due to overly long hostname"
+      },
+      {
+        "name": "CVE-2024-2961",
+        "severity": "HIGH",
+        "score": 8.4,
+        "packageName": "glibc",
+        "version": "2.34-100.el9_4.2",
+        "fixedVersion": "2.39",
+        "source": "os",
+        "path": "/usr/lib64/libc.so.6",
+        "description": "glibc ISO-2022-CN-EXT iconv buffer overflow allows denial of service or arbitrary code execution"
+      },
+      {
+        "name": "CVE-2024-38816",
+        "severity": "HIGH",
+        "score": 7.5,
+        "packageName": "org.springframework:spring-web",
+        "version": "6.1.12",
+        "fixedVersion": "6.1.13",
+        "source": "maven",
+        "path": "/opt/application/lib/spring-web-6.1.12.jar",
+        "description": "Spring Framework Path Traversal Vulnerability when serving static resources with functional web frameworks"
+      }
+    ]
+  }
+}

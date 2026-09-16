@@ -102,19 +102,27 @@ fedramp-vm-compliance/
 │   ├── google-cloud.repo              # Signed Yum repository for GCP guest environment
 │   ├── oscap-profile.xml              # OpenSCAP XCCDF tailoring profile
 │   └── package_exclusions.txt         # Prohibited packages list (CM-7 / NIST 800-53)
+├── docs/
+│   └── downstream-application-compliance-guide.md # Complete guide for application teams & Wiz scans
 ├── evidence/
 │   └── samples/
+│       ├── sample-base-manifest.json          # Mock /etc/fedramp-compliance/base-manifest.json
+│       ├── sample-downstream-app-compliance-report.md # Mock downstream 3PAO reconciliation report
 │       ├── sample-fedramp-backport-evidence.md  # Mock backport verification audit report
-│       └── sample-results.xml         # Sample OpenSCAP XCCDF 1.2 passing scan result
+│       ├── sample-results.xml                 # Sample OpenSCAP XCCDF 1.2 passing scan result
+│       ├── sample-wiz-scan-results.json       # Sample Wiz vulnerability scan output
+│       └── sample-wiz-suppressions.json       # Sample generated Wiz suppression/ignore rules
 ├── exceptions/
 │   ├── fedramp_exception_template.md  # Formal 3PAO exception submission template
 │   └── SEC-ERR-2026-001.yaml          # Approved exception declaration for backported CVEs
 ├── gcp-fedramp-high-fips-140-compliance-guide.md # Cryptographic boundary & FIPS 140 compliance determination guide
 ├── packer/
-│   └── rocky-gcp.pkr.hcl              # HashiCorp Packer configuration for GCP Compute Engine
+│   ├── application-rocky-gcp.pkr.hcl  # HashiCorp Packer template for downstream application images
+│   └── rocky-gcp.pkr.hcl              # HashiCorp Packer configuration for GCP Compute Engine Base
 ├── scripts/
 │   ├── harden-rocky.sh                # Hardening & STIG automated remediation script
 │   ├── parse-oscap-results.py         # OpenSCAP XCCDF XML compliance & quality gate parser
+│   ├── reconcile-wiz-scan.py          # Downstream Wiz scan reconciliation & false positive removal engine
 │   └── verify-backports.sh            # Automated RPM backport verification engine
 └── README.md                          # Master FedRAMP High Playbook & CRM Reference
 ```
@@ -134,13 +142,14 @@ Executed during the Packer image build phase, this script performs:
 6. **Auditd Immutability (AU-2, AU-12):** Writes FedRAMP rules to `/etc/audit/rules.d/fedramp.rules` and locks configuration with `-e 2`.
 7. **Restrictive UMASK (AC-3, MP-2):** Sets default system UMASK to `077` in `/etc/bashrc`, `/etc/csh.cshrc`, `/etc/profile`, and `/etc/login.defs`.
 8. **SSH Hardening (AC-3, IA-2):** Disables direct root login, enforces key-based authentication, configures 300s session timeouts, and displays federal warning banners.
+9. **Inheritance Directory Staging:** Establishes `/etc/fedramp-compliance/` with boundary definitions and exception metadata for downstream workloads.
 
 ### 6.2 Backport Verification Engine (`scripts/verify-backports.sh`)
 
 Evaluates active CVEs against the installed RPM package database:
-* Iterates through a defined array of common false-positive CVEs (e.g., `CVE-2024-24786:golang`, `CVE-2023-45288:golang`, `CVE-2024-24790:golang`, `CVE-2023-48795:openssh`).
+* Iterates through target CVEs (e.g., `CVE-2024-24786:golang`, `CVE-2023-45288:golang`, `CVE-2024-24790:golang`, `CVE-2023-48795:openssh`, `CVE-2023-38545:curl`, `CVE-2024-2961:glibc`).
 * Queries RPM changelog logs and DNF updateinfo errata.
-* Generates a GitHub-flavored Markdown report (`fedramp-backport-evidence-<DATE>.md`) with full evidence snippets for 3PAO assessors.
+* Generates a 3PAO Markdown report (`fedramp-backport-evidence-<DATE>.md`) AND a machine-readable JSON manifest (`/etc/fedramp-compliance/base-manifest.json`).
 
 ### 6.3 OpenSCAP XML Compliance Parser (`scripts/parse-oscap-results.py`)
 
@@ -148,6 +157,25 @@ Parses SCAP/XCCDF XML result documents (`results.xml`):
 * Calculates overall compliance score.
 * Filters findings by severity (`critical`, `high`, `medium`, `low`).
 * Acts as a CI/CD quality gate, failing the pipeline (Exit Code 1) if unapproved Critical or High findings occur.
+
+### 6.4 Downstream Wiz Scan Reconciliation Engine (`scripts/reconcile-wiz-scan.py`)
+
+Solves the **downstream application false positive challenge**:
+* Ingests Wiz vulnerability scan JSON output from application images.
+* Correlates findings against the base image manifest (`/etc/fedramp-compliance/base-manifest.json`), approved exception YAMLs (`exceptions/*.yaml`), and live host RPM changelogs.
+* Segregates findings into:
+  1. `INHERITED_BACKPORT_FALSE_POSITIVE`: Cleared with RPM changelog evidence.
+  2. `INHERITED_APPROVED_EXCEPTION`: Cleared with POAM reference.
+  3. `INHERITED_SURFACE_ELIMINATED`: Cleared per CM-7.
+  4. `APPLICATION_LAYER_ACTION_REQUIRED`: Actionable findings in app dependencies (`/opt/app`, Maven, npm, etc.).
+  5. `UNVERIFIED_OS_FINDING`: Actionable OS findings requiring `dnf update` or exception.
+* Generates:
+  1. **Downstream 3PAO Audit Report** (`fedramp-application-compliance-report.md`).
+  2. **Wiz Suppression / Ignore Rules** (`wiz-suppressions.json`) for Wiz CLI/API.
+  3. **CI/CD Quality Gate**: Fails only if genuine unresolved application-layer or unverified vulnerabilities exist.
+
+For complete application team instructions, see:  
+🔗 **[Downstream Application Image Compliance & Wiz Guide](docs/downstream-application-compliance-guide.md)**
 
 ---
 

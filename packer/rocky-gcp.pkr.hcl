@@ -130,7 +130,7 @@ build {
   name    = "rocky9-fedramp-high-build"
   sources = ["source.googlecompute.rocky9_hardened"]
 
-  # Stage 1: Upload configs and scripts to build VM
+  # Stage 1: Upload configs, scripts, and exceptions to build VM
   provisioner "file" {
     source      = "configs"
     destination = "/tmp/configs"
@@ -139,6 +139,11 @@ build {
   provisioner "file" {
     source      = "scripts"
     destination = "/tmp/scripts"
+  }
+
+  provisioner "file" {
+    source      = "exceptions"
+    destination = "/tmp/exceptions"
   }
 
   # Stage 2: Execute the hardening and STIG remediation suite
@@ -153,10 +158,11 @@ build {
       "sudo cp /tmp/configs/google-cloud.repo /etc/yum.repos.d/ 2>/dev/null || true",
       "echo '==> Executing Rocky Linux 9 FedRAMP High Hardening Script...'",
       "sudo ENABLE_GUEST_FIPS=$ENABLE_GUEST_FIPS /tmp/scripts/harden-rocky.sh",
-      "echo '==> Running post-remediation verification...'",
-      "sudo /tmp/scripts/verify-backports.sh || true",
+      "echo '==> Running post-remediation verification and generating compliance manifest...'",
+      "sudo /tmp/scripts/verify-backports.sh --output-json /etc/fedramp-compliance/base-manifest.json --output-report /var/log/fedramp-backport-evidence.md || true",
+      "sudo chmod 0644 /etc/fedramp-compliance/base-manifest.json /var/log/fedramp-backport-evidence.md 2>/dev/null || true",
       "echo '==> Cleaning temporary staging directory...'",
-      "sudo rm -rf /tmp/configs /tmp/scripts"
+      "sudo rm -rf /tmp/configs /tmp/scripts /tmp/exceptions"
     ]
   }
 }

@@ -356,11 +356,32 @@ if command -v sshd &>/dev/null; then
 fi
 
 # ------------------------------------------------------------------------------
-# 9. Final Verification & Cleanup
+# 9. Establish FedRAMP Compliance Directory for Downstream Inheritance (CA-7, CM-6, SI-2)
 # ------------------------------------------------------------------------------
-log_info "Step 9: Performing post-hardening cache cleanups..."
+log_info "Step 9: Establishing /etc/fedramp-compliance directory for downstream image inheritance..."
+
+mkdir -p /etc/fedramp-compliance/exceptions
+
+if [[ -d "/tmp/configs" ]]; then
+    cp -r /tmp/configs/* /etc/fedramp-compliance/ 2>/dev/null || true
+fi
+
+if [[ -d "/tmp/exceptions" ]]; then
+    cp -r /tmp/exceptions/* /etc/fedramp-compliance/exceptions/ 2>/dev/null || true
+fi
+
+chmod 0755 /etc/fedramp-compliance
+chmod -R 0644 /etc/fedramp-compliance/* 2>/dev/null || true
+chmod 0755 /etc/fedramp-compliance/exceptions 2>/dev/null || true
+
+log_success "Compliance inheritance directory established at /etc/fedramp-compliance."
+
+# ------------------------------------------------------------------------------
+# 10. Final Verification & Cleanup
+# ------------------------------------------------------------------------------
+log_info "Step 10: Performing post-hardening cache cleanups..."
 dnf clean all
-rm -rf /var/cache/dnf/* /tmp/* /var/tmp/*
+rm -rf /var/cache/dnf/*
 
 log_success "FedRAMP High OS Hardening Sequence for Rocky Linux 9 completed successfully."
 exit 0

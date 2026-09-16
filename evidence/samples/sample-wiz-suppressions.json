@@ -1,0 +1,80 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-09-16T15:17:42Z",
+  "generator": "fedramp-vm-compliance/reconcile-wiz-scan.py",
+  "suppression_count": 6,
+  "rules": [
+    {
+      "id": "FEDRAMP-SUPP-CVE-2024-24786-golang",
+      "vulnerabilityId": "CVE-2024-24786",
+      "packageName": "golang",
+      "ruleType": "COMPENSATING_CONTROL",
+      "status": "SUPPRESSED",
+      "reason": "INHERITED_APPROVED_EXCEPTION",
+      "justification": "Approved 3PAO Exception SEC-ERR-2026-001 (Golang HTTP/2 & Protobuf Backport Remediations on Rocky Linux 9 Core Utilities). POAM: POAM-2026-SI2-004",
+      "complianceStandard": "FedRAMP High / NIST SP 800-53 Rev. 5",
+      "expirationDate": "2027-09-16T00:00:00Z",
+      "poamReference": "POAM-2026-SI2-004"
+    },
+    {
+      "id": "FEDRAMP-SUPP-CVE-2023-45288-golang",
+      "vulnerabilityId": "CVE-2023-45288",
+      "packageName": "golang",
+      "ruleType": "COMPENSATING_CONTROL",
+      "status": "SUPPRESSED",
+      "reason": "INHERITED_APPROVED_EXCEPTION",
+      "justification": "Approved 3PAO Exception SEC-ERR-2026-001 (Golang HTTP/2 & Protobuf Backport Remediations on Rocky Linux 9 Core Utilities). POAM: POAM-2026-SI2-004",
+      "complianceStandard": "FedRAMP High / NIST SP 800-53 Rev. 5",
+      "expirationDate": "2027-09-16T00:00:00Z",
+      "poamReference": "POAM-2026-SI2-004"
+    },
+    {
+      "id": "FEDRAMP-SUPP-CVE-2024-24790-golang",
+      "vulnerabilityId": "CVE-2024-24790",
+      "packageName": "golang",
+      "ruleType": "COMPENSATING_CONTROL",
+      "status": "SUPPRESSED",
+      "reason": "INHERITED_APPROVED_EXCEPTION",
+      "justification": "Approved 3PAO Exception SEC-ERR-2026-001 (Golang HTTP/2 & Protobuf Backport Remediations on Rocky Linux 9 Core Utilities). POAM: POAM-2026-SI2-004",
+      "complianceStandard": "FedRAMP High / NIST SP 800-53 Rev. 5",
+      "expirationDate": "2027-09-16T00:00:00Z",
+      "poamReference": "POAM-2026-SI2-004"
+    },
+    {
+      "id": "FEDRAMP-SUPP-CVE-2023-48795-openssh",
+      "vulnerabilityId": "CVE-2023-48795",
+      "packageName": "openssh",
+      "ruleType": "FALSE_POSITIVE",
+      "status": "SUPPRESSED",
+      "reason": "INHERITED_BACKPORT_FALSE_POSITIVE",
+      "justification": "* Wed Dec 20 2023 CentOS Sources <bugs@rockylinux.org> - 8.7p1-38 - Resolves: RHBZ#2254995 (CVE-2023-48795 openssh: General Protocol Flaw (Terrapin attack))",
+      "complianceStandard": "FedRAMP High / NIST SP 800-53 Rev. 5",
+      "expirationDate": "2027-09-16T00:00:00Z",
+      "poamReference": "N/A"
+    },
+    {
+      "id": "FEDRAMP-SUPP-CVE-2023-38545-curl",
+      "vulnerabilityId": "CVE-2023-38545",
+      "packageName": "curl",
+      "ruleType": "FALSE_POSITIVE",
+      "status": "SUPPRESSED",
+      "reason": "INHERITED_BACKPORT_FALSE_POSITIVE",
+      "justification": "* Wed Oct 11 2023 CentOS Sources <bugs@rockylinux.org> - 7.76.1-29 - Resolves: RHBZ#2241951 (CVE-2023-38545 curl: SOCKS5 heap buffer overflow in connection handshake)",
+      "complianceStandard": "FedRAMP High / NIST SP 800-53 Rev. 5",
+      "expirationDate": "2027-09-16T00:00:00Z",
+      "poamReference": "N/A"
+    },
+    {
+      "id": "FEDRAMP-SUPP-CVE-2024-2961-glibc",
+      "vulnerabilityId": "CVE-2024-2961",
+      "packageName": "glibc",
+      "ruleType": "FALSE_POSITIVE",
+      "status": "SUPPRESSED",
+      "reason": "INHERITED_BACKPORT_FALSE_POSITIVE",
+      "justification": "* Thu Apr 25 2024 CentOS Sources <bugs@rockylinux.org> - 2.34-100.2 - Resolves: RHBZ#2275466 (CVE-2024-2961 glibc: ISO-2022-CN-EXT iconv buffer overflow)",
+      "complianceStandard": "FedRAMP High / NIST SP 800-53 Rev. 5",
+      "expirationDate": "2027-09-16T00:00:00Z",
+      "poamReference": "N/A"
+    }
+  ]
+}

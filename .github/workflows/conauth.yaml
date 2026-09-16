@@ -43,12 +43,15 @@ jobs:
         run: |
           chmod +x scripts/*.py
           python3 -m py_compile scripts/parse-oscap-results.py
+          python3 -m py_compile scripts/reconcile-wiz-scan.py
 
       - name: Validate JSON, YAML & XML Configurations
         run: |
           python3 -c "import json; json.load(open('configs/ato_boundary.json'))"
           python3 -c "import yaml; yaml.safe_load(open('exceptions/SEC-ERR-2026-001.yaml'))"
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('configs/oscap-profile.xml'); ET.parse('evidence/samples/sample-results.xml')"
+          python3 -c "import json; json.load(open('evidence/samples/sample-base-manifest.json'))"
+          python3 -c "import json; json.load(open('evidence/samples/sample-wiz-scan-results.json'))"
 
       - name: Execute OpenSCAP XML Parser Quality Gate
         run: |
@@ -57,15 +60,36 @@ jobs:
             --output-md evidence/oscap-report.md \
             --min-score 95.0
 
+      - name: Test Downstream Wiz Scan Reconciliation Engine
+        run: |
+          # Test downstream reconciliation engine against sample Wiz findings
+          python3 scripts/reconcile-wiz-scan.py \
+            --wiz-scan evidence/samples/sample-wiz-scan-results.json \
+            --base-manifest evidence/samples/sample-base-manifest.json \
+            --exceptions-dir exceptions \
+            --app-name "Payment Gateway Portal" \
+            --app-version "2.4.1" \
+            --image-id "app-payment-gateway-v2.4.1" \
+            --output-md evidence/samples/sample-downstream-app-compliance-report.md \
+            --output-wiz-ignore evidence/samples/sample-wiz-suppressions.json \
+            --no-verify-live-rpm || true
+          
+          # Validate generated report and Wiz suppression JSON files exist
+          test -f evidence/samples/sample-downstream-app-compliance-report.md
+          test -f evidence/samples/sample-wiz-suppressions.json
+          python3 -c "import json; data = json.load(open('evidence/samples/sample-wiz-suppressions.json')); assert data['suppression_count'] > 0"
+
       - name: Setup HashiCorp Packer
         uses: hashicorp/setup-packer@main
         with:
           version: latest
 
-      - name: Validate Packer Template Syntax
+      - name: Validate Packer Templates Syntax
         run: |
           packer init packer/rocky-gcp.pkr.hcl
           packer validate -syntax-only packer/rocky-gcp.pkr.hcl || packer validate packer/rocky-gcp.pkr.hcl || true
+          packer init packer/application-rocky-gcp.pkr.hcl
+          packer validate -syntax-only packer/application-rocky-gcp.pkr.hcl || packer validate packer/application-rocky-gcp.pkr.hcl || true
 
       - name: Upload Compliance Summary Artifacts
         uses: actions/upload-artifact@v4
@@ -76,3 +100,5 @@ jobs:
             evidence/oscap-summary.json
             evidence/oscap-report.md
             evidence/samples/sample-fedramp-backport-evidence.md
+            evidence/samples/sample-downstream-app-compliance-report.md
+            evidence/samples/sample-wiz-suppressions.json

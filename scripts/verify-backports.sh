@@ -12,6 +12,28 @@ DATE_STAMP="$(date -u +'%Y-%m-%d')"
 TIMESTAMP="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 REPORT_FILE="${OUTPUT_REPORT:-fedramp-backport-evidence-${DATE_STAMP}.md}"
 EVIDENCE_LOG="${OUTPUT_LOG:-backport-evidence.log}"
+MANIFEST_FILE="${OUTPUT_MANIFEST:-fedramp-backport-manifest.json}"
+
+# Parse optional command-line flags
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --output-md|--output-report)
+            REPORT_FILE="$2"
+            shift 2
+            ;;
+        --output-json|--output-manifest)
+            MANIFEST_FILE="$2"
+            shift 2
+            ;;
+        --output-log)
+            EVIDENCE_LOG="$2"
+            shift 2
+            ;;
+        *)
+            shift
+            ;;
+    esac
+done
 
 # Target CVE array format: "CVE-ID:PACKAGE_NAME:DESCRIPTION:UPSTREAM_FIX_VERSION"
 TARGET_CVES=(
@@ -34,11 +56,13 @@ NC='\033[0m'
 
 echo -e "${BLUE}====================================================================${NC}"
 echo -e "${BLUE}   FedRAMP High RHEL/Rocky Linux Backport Verification Engine     ${NC}"
-echo -e "${BLUE}   Report Target: ${REPORT_FILE}${NC}"
+echo -e "${BLUE}   Report Target:   ${REPORT_FILE}${NC}"
+echo -e "${BLUE}   Manifest Target: ${MANIFEST_FILE}${NC}"
 echo -e "${BLUE}====================================================================${NC}"
 
 # Clear previous evidence log if present
 > "$EVIDENCE_LOG"
+JSON_TMP=$(mktemp)
 
 # Initialize Markdown Report Header
 cat <<EOF > "$REPORT_FILE"
@@ -96,6 +120,9 @@ for ENTRY in "${TARGET_CVES[@]}"; do
         # Write to summary table
         echo "| \`${CVE_ID}\` | \`${PKG_NAME}\` | *Not Installed* | :heavy_check_mark: **SURFACE_ELIMINATED** | Package not installed in image |" >> "$REPORT_FILE"
         
+        # Append to JSON entries
+        python3 -c "import json, sys; print(json.dumps({'cve': sys.argv[1], 'package': sys.argv[2], 'installed_version': 'none', 'status': 'NOT_INSTALLED', 'remediation_proof': 'Package not installed in baseline image', 'upstream_fixed_version': sys.argv[3], 'description': sys.argv[4]}))" "$CVE_ID" "$PKG_NAME" "$UPSTREAM_FIX" "$CVE_DESC" >> "$JSON_TMP"
+
         # Append to detailed notes
         cat <<EOF >> "$DETAIL_FILE"
 ### ${CVE_ID} - ${PKG_NAME}
@@ -130,6 +157,8 @@ EOF
         
         echo "| \`${CVE_ID}\` | \`${PKG_NAME}\` | \`${INSTALLED_VER}\` | :white_check_mark: **VERIFIED_BACKPORTED** | \`${FIRST_LINE_PROOF}...\` |" >> "$REPORT_FILE"
         
+        python3 -c "import json, sys; print(json.dumps({'cve': sys.argv[1], 'package': sys.argv[2], 'installed_version': sys.argv[3], 'status': 'VERIFIED_BACKPORTED', 'remediation_proof': sys.argv[4], 'upstream_fixed_version': sys.argv[5], 'description': sys.argv[6]}))" "$CVE_ID" "$PKG_NAME" "$INSTALLED_VER" "$FIRST_LINE_PROOF" "$UPSTREAM_FIX" "$CVE_DESC" >> "$JSON_TMP"
+
         cat <<EOF >> "$DETAIL_FILE"
 ### ${CVE_ID} - ${PKG_NAME}
 - **Description:** ${CVE_DESC}
@@ -153,6 +182,8 @@ EOF
         
         echo "| \`${CVE_ID}\` | \`${PKG_NAME}\` | \`${INSTALLED_VER}\` | :white_check_mark: **VERIFIED_ERRATA** | Advisory errata confirms backport |" >> "$REPORT_FILE"
         
+        python3 -c "import json, sys; print(json.dumps({'cve': sys.argv[1], 'package': sys.argv[2], 'installed_version': sys.argv[3], 'status': 'VERIFIED_VIA_DNF_ERRATA', 'remediation_proof': 'Advisory errata confirms backport', 'upstream_fixed_version': sys.argv[4], 'description': sys.argv[5]}))" "$CVE_ID" "$PKG_NAME" "$INSTALLED_VER" "$UPSTREAM_FIX" "$CVE_DESC" >> "$JSON_TMP"
+
         cat <<EOF >> "$DETAIL_FILE"
 ### ${CVE_ID} - ${PKG_NAME}
 - **Description:** ${CVE_DESC}
@@ -173,6 +204,8 @@ EOF
         
         echo "| \`${CVE_ID}\` | \`${PKG_NAME}\` | \`${INSTALLED_VER}\` | :x: **ACTION_REQUIRED** | No changelog record found. Package upgrade or exception required. |" >> "$REPORT_FILE"
         
+        python3 -c "import json, sys; print(json.dumps({'cve': sys.argv[1], 'package': sys.argv[2], 'installed_version': sys.argv[3], 'status': 'ACTION_REQUIRED', 'remediation_proof': 'No changelog record found', 'upstream_fixed_version': sys.argv[4], 'description': sys.argv[5]}))" "$CVE_ID" "$PKG_NAME" "$INSTALLED_VER" "$UPSTREAM_FIX" "$CVE_DESC" >> "$JSON_TMP"
+
         cat <<EOF >> "$DETAIL_FILE"
 ### ${CVE_ID} - ${PKG_NAME}
 - **Description:** ${CVE_DESC}
@@ -184,6 +217,39 @@ EOF
 EOF
     fi
 done
+
+# Generate machine-readable JSON manifest
+python3 -c "
+import json, sys
+
+entries = []
+with open(sys.argv[1], 'r') as f:
+    for line in f:
+        line = line.strip()
+        if line:
+            entries.append(json.loads(line))
+
+manifest = {
+    'manifest_version': '1.0.0',
+    'boundary_id': 'ATO-GCP-FEDRAMP-HIGH-ROCKY9',
+    'system_name': 'GCP Optimized Rocky Linux 9 Golden Image Pipeline',
+    'assessment_date': sys.argv[2],
+    'assessment_timestamp': sys.argv[3],
+    'compliance_framework': 'NIST SP 800-53 Rev. 5 / FedRAMP High Baseline',
+    'controls': ['SI-2', 'RA-5', 'CA-7'],
+    'stats': {
+        'verified_backported': int(sys.argv[4]),
+        'not_installed': int(sys.argv[5]),
+        'action_required': int(sys.argv[6])
+    },
+    'verified_backports': entries
+}
+
+with open(sys.argv[7], 'w', encoding='utf-8') as out:
+    json.dump(manifest, out, indent=2)
+" "$JSON_TMP" "$DATE_STAMP" "$TIMESTAMP" "$PASSED_COUNT" "$NOT_INSTALLED_COUNT" "$VULNERABLE_COUNT" "$MANIFEST_FILE"
+
+rm -f "$JSON_TMP"
 
 # Append detailed evidence section to markdown report
 cat <<EOF >> "$REPORT_FILE"
