@@ -54,7 +54,7 @@ For complete regulatory analysis, boundary diagrams, and 3PAO audit language, re
 
 ### The Problem: Vulnerability Scanner False Positives
 
-Commercial vulnerability scanners (e.g., Tenable Nessus, Qualys Cloud Agent, Rapid7 InsightVM, Palo Alto Prisma Cloud) typically evaluate risk by matching the version banner returned by an application or package against the National Vulnerability Database (NVD).
+Commercial vulnerability scanners (e.g., Wiz, Tenable Nessus, Qualys Cloud Agent, Rapid7 InsightVM, Palo Alto Prisma Cloud) typically evaluate risk by matching the version banner returned by an application or package against the National Vulnerability Database (NVD).
 
 * **Upstream Model (e.g., Apache, Go, Python, OpenSSH):** A vulnerability is fixed in version `1.22.4`. All versions `< 1.22.4` are marked vulnerable.
 * **Enterprise Model (Rocky Linux 9 / RHEL 9):** Operating systems designed for stability do not introduce breaking API changes by upgrading to major new upstream versions. Instead, Red Hat / Rocky Linux engineers **extract the specific security patch** from the upstream release and **backport** it into the stable package baseline (e.g., `golang-1.20.12-5.el9_4.x86_64`).
